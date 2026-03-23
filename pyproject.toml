@@ -1,0 +1,133 @@
+[build-system]
+# Hatchling is the modern, lightweight build backend recommended by PyPA.
+# It reads everything from this file — no setup.py, no setup.cfg needed.
+requires      = ["hatchling"]
+build-backend = "hatchling.build"
+
+
+# ── Core project metadata ─────────────────────────────────────────────────────
+[project]
+name        = "packwarden"
+version     = "1.0.1"
+description = "A self-contained, drop-in Python dependency management module."
+readme      = "README.md"
+license     = { file = "LICENSE" }
+authors     = [
+    { name = "Aidan A. Bradley" },
+]
+
+# The lowest Python version you want to support.
+# packwarden uses `from __future__ import annotations` to support 3.8+.
+requires-python = ">=3.8"
+
+# Runtime dependencies.
+# packwarden is intentionally dependency-free — it uses only the stdlib.
+dependencies = []
+
+# Classifiers help PyPI categorise and filter your package.
+# Full list: https://pypi.org/classifiers/
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: System :: Installation/Setup",
+    "Topic :: System :: Systems Administration",
+]
+
+# Keywords help with PyPI search.
+keywords = [
+    "dependency", "management", "pip", "venv",
+    "virtualenv", "packages", "installer", "setup",
+]
+
+
+# ── Optional dependencies ─────────────────────────────────────────────────────
+# These are not required to use the package, but are useful for
+# contributors working on the project itself.
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov",
+    "build",        # python -m build
+    "twine",        # for uploading to PyPI
+    "ruff",         # linter + formatter
+    "mypy",         # static type checker
+]
+
+
+# ── URLs shown on the PyPI project page ──────────────────────────────────────
+[project.urls]
+Homepage      = "https://github.com/LinuxMainframe/packwarden"
+Repository    = "https://github.com/LinuxMainframe/packwarden"
+Issues        = "https://github.com/LinuxMainframe/packwarden/issues"
+Changelog     = "https://github.com/LinuxMainframe/packwarden/blob/main/CHANGELOG.md"
+
+
+# ── Console script entry point ────────────────────────────────────────────────
+# This is what creates the `packwarden` command when the package is installed.
+# pip install packwarden  →  `packwarden` becomes available in the terminal.
+# The value points to the function that should run: module:function
+[project.scripts]
+packwarden = "packwarden.packwarden:_cli_entry"
+
+
+# ── Hatchling build configuration ────────────────────────────────────────────
+[tool.hatch.build.targets.wheel]
+# Tell hatchling where to find the package inside the src/ layout.
+packages = ["src/packwarden"]
+
+[tool.hatch.build.targets.sdist]
+# Files to include in the source distribution (tarball uploaded to PyPI).
+include = [
+    "src/",
+    "tests/",
+    "pyproject.toml",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+]
+
+
+# ── Ruff (linter + formatter) ─────────────────────────────────────────────────
+[tool.ruff]
+line-length    = 88
+target-version = "py38"
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "UP",  # pyupgrade
+    "S",   # flake8-bandit (security)
+    "B",   # flake8-bugbear
+]
+ignore = [
+    "S603",  # subprocess call — we use it intentionally and safely
+    "S607",  # partial executable path — shutil.which handles this
+]
+
+
+# ── Mypy (type checker) ───────────────────────────────────────────────────────
+[tool.mypy]
+python_version         = "3.8"
+warn_return_any        = true
+warn_unused_configs    = true
+disallow_untyped_defs  = true
+ignore_missing_imports = true
+
+
+# ── Pytest ────────────────────────────────────────────────────────────────────
+[tool.pytest.ini_options]
+testpaths    = ["tests"]
+addopts      = "-v --cov=packwarden --cov-report=term-missing"
